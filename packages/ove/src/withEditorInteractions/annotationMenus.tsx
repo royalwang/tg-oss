@@ -2,28 +2,10 @@ import * as React from "react";
 
 import { some } from "lodash-es";
 import { showConfirmationDialog } from "@teselagen/ui";
-
-type AnnotationMenuEvent = {
-  preventDefault?(): void;
-  stopPropagation?(): void;
-  target?: {
-    closest?(selector: string): unknown;
-  } | null;
-  persist?(): void;
-};
-
-type MenuAnnotation = {
-  start?: number;
-  end?: number;
-  type?: string;
-  forward?: boolean;
-  name?: string;
-  isOrf?: boolean;
-  isEditLocked?: boolean | string;
-  isWrappedAddon?: boolean;
-  overlapsSelf?: boolean;
-  [key: string]: unknown;
-};
+import type {
+  LegacyInteractionAnnotation as MenuAnnotation,
+  LegacyInteractionEvent as AnnotationMenuEvent
+} from "./types";
 
 type AnnotationMenuArgs = {
   annotation: MenuAnnotation;

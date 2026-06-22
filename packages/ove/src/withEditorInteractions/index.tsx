@@ -52,26 +52,14 @@ import {
   createConnectedEditorMenu,
   createWithEditorInteractionsEnhancer
 } from "./enhancerAssembly";
-
-type LegacySelectionLayer = {
-  start: number;
-  end: number;
-  forward?: boolean;
-  isWrappedAddon?: boolean;
-  overlapsSelf?: boolean;
-  forceUpdate?: unknown;
-  cursorAtEnd?: boolean;
-  [key: string]: any;
-};
-
-type LegacySequenceData = {
-  sequence: string;
-  size?: number;
-  circular?: boolean;
-  isProtein?: boolean;
-  proteinSequence?: string;
-  [key: string]: any;
-};
+import type {
+  LegacyClipboardLikeEvent as ClipboardLikeEvent,
+  LegacyInteractionAnnotation as InteractionAnnotation,
+  LegacyInteractionContextInfo as ContextInfo,
+  LegacyInteractionProps,
+  LegacyInteractionSelectionLayer as LegacySelectionLayer,
+  LegacyInteractionSequenceData as LegacySequenceData
+} from "./types";
 
 type SequenceInsertPayload = {
   sequence?: string;
@@ -79,45 +67,6 @@ type SequenceInsertPayload = {
   isProtein?: boolean;
   textToCopy?: string;
   [key: string]: any;
-};
-
-type InteractionAnnotation = {
-  start?: number;
-  end?: number;
-  name?: string;
-  bottomStrand?: boolean;
-  isWrappedAddon?: boolean;
-  overlapsSelf?: boolean;
-  [key: string]: unknown;
-};
-
-type ClipboardLikeEvent = {
-  clipboardData: {
-    getData(type: string): string;
-    setData(type: string, value: string): void;
-  };
-  preventDefault(): void;
-  target: {
-    value?: string;
-  };
-};
-
-type ContextInfo = {
-  event?: {
-    target?: EventTarget | null;
-  };
-  [key: string]: any;
-};
-
-type LegacyInteractionProps = Record<string, any> & {
-  caretPosition?: number;
-  selectionLayer?: LegacySelectionLayer;
-  sequenceData?: LegacySequenceData;
-  dimensions?: {
-    width?: number;
-    height?: number;
-  };
-  tabHeight?: number;
 };
 
 const defaultSelectionLayer: LegacySelectionLayer = { start: -1, end: -1 };

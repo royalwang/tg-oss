@@ -3,36 +3,13 @@ import * as React from "react";
 import { showConfirmationDialog } from "@teselagen/ui";
 
 import { showAddOrEditAnnotationDialog } from "../GlobalDialogUtils";
+import type {
+  LegacyInteractionAnnotation as LegacyAnnotation,
+  LegacyInteractionEvent,
+  LegacyInteractionSelectionLayer as LegacySelectionLayer
+} from "./types";
 
-type LegacySelectionLayer = {
-  start?: number;
-  end?: number;
-  forceUpdate?: unknown;
-  [key: string]: any;
-};
-
-type LegacyAnnotation = {
-  id?: string;
-  start?: number;
-  end?: number;
-  name?: string;
-  message?: string;
-  annotationTypePlural?: string;
-  topSnipPosition?: unknown;
-  bottomSnipPosition?: unknown;
-  [key: string]: any;
-};
-
-type LegacyInteractionEvent = {
-  altKey?: boolean;
-  metaKey?: boolean;
-  shiftKey?: boolean;
-  target?: {
-    closest?(selector: string): unknown;
-  } | null;
-  preventDefault?(): void;
-  stopPropagation?(): void;
-};
+const defaultSelectionLayer: LegacySelectionLayer = { start: -1, end: -1 };
 
 type LegacyInteractionProps = {
   selectionLayer?: LegacySelectionLayer;
@@ -120,7 +97,7 @@ export function handleAnnotationClick({
 
   const {
     annotationSelect,
-    selectionLayer = {},
+    selectionLayer = defaultSelectionLayer,
     annotationDeselectAll,
     propertiesViewTabUpdate
   } = props;

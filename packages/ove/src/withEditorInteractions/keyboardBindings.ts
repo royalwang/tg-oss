@@ -4,6 +4,10 @@ import moveCaret from "./moveCaret";
 import { handleCaretMoved } from "./clickAndDragUtils";
 import getBpsPerRow from "./getBpsPerRow";
 import getCommands from "../commands";
+import type {
+  LegacyInteractionSelectionLayer,
+  LegacyInteractionSequenceData
+} from "./types";
 
 type VectorInteractionKeyBinder = {
   bind(keys: string | string[], handler: (event: KeyboardEvent) => void): void;
@@ -20,16 +24,13 @@ type MoveCaretBindingType =
   | "moveCaretToEndOfSequence";
 
 type KeyboardInteractionProps = {
-  selectionLayer?: unknown;
+  selectionLayer?: LegacyInteractionSelectionLayer;
   caretPosition?: number;
   sequenceLength?: number;
-  sequenceData: {
-    isProtein?: boolean;
-    circular?: boolean;
-  };
+  sequenceData: LegacyInteractionSequenceData;
   circular?: boolean;
   caretPositionUpdate(position: number): void;
-  selectionLayerUpdate(selection: unknown): void;
+  selectionLayerUpdate(selection: LegacyInteractionSelectionLayer): void;
 };
 
 type KeyboardInteractionHandlers = {

@@ -14,21 +14,17 @@ import {
   createNewAnnotationMenu
 } from "../MenuBar/defaultConfig";
 import { getSelFromWrappedAddon } from "../utils/editorUtils";
+import type {
+  LegacyInteractionAnnotation as InteractionAnnotation,
+  LegacyInteractionSelectionLayer,
+  LegacyInteractionSequenceData as InteractionSequenceData
+} from "./types";
 
 type ClipboardInstance = {
   destroy(): void;
 };
 
 type ClipboardHandles = Record<string, ClipboardInstance | undefined>;
-
-type InteractionSequenceData = {
-  sequence: string;
-  proteinSequence?: string;
-  circular?: boolean;
-  features?: Record<string, unknown> | unknown[];
-  parts?: Record<string, unknown> | unknown[];
-  [key: string]: unknown;
-};
 
 type InteractionCopyOptions = {
   partialFeatures?: boolean;
@@ -38,20 +34,10 @@ type InteractionCopyOptions = {
   [key: string]: unknown;
 };
 
-type InteractionSelectionLayer = {
-  overlapsSelf?: boolean;
-  [key: string]: unknown;
-};
-
-type InteractionAnnotation = {
-  overlapsSelf?: boolean;
-  [key: string]: unknown;
-};
-
 type InteractionProps = Record<string, any> & {
   editorName: string;
   sequenceData: InteractionSequenceData;
-  selectionLayer: InteractionSelectionLayer;
+  selectionLayer: LegacyInteractionSelectionLayer;
   annotation?: InteractionAnnotation;
   store: {
     getState(): {
@@ -60,7 +46,7 @@ type InteractionProps = Record<string, any> & {
         {
           sequenceData: InteractionSequenceData;
           copyOptions: InteractionCopyOptions;
-          selectionLayer: InteractionSelectionLayer;
+          selectionLayer: LegacyInteractionSelectionLayer;
         }
       >;
     };
