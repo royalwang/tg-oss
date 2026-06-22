@@ -24,8 +24,7 @@ const {
   showDialog
 } = require("../GlobalDialogUtils");
 const updateEditor = require("../updateEditor").default;
-
-type LegacyBehaviorProps = Record<string, any>;
+import type { LegacyBehaviorProps } from "./types";
 
 async function getSaveDialogEl() {
   return new Promise(resolve => {
@@ -262,7 +261,7 @@ export const updateCircular =
       });
     }
 
-    _updateCircular(isCircular, { batchUndoEnd: true });
+    _updateCircular?.(isCircular, { batchUndoEnd: true });
   };
 
 export const importSequenceFromFile =
@@ -308,7 +307,9 @@ export const importSequenceFromFile =
     async function finishDisplayingSeq(seqData: Record<string, any>) {
       let sequenceData = seqData;
       if (onImport) {
-        sequenceData = await onImport(sequenceData, file, props);
+        const importedSequenceData = await onImport(sequenceData, file, props);
+        if (!importedSequenceData) return;
+        sequenceData = importedSequenceData;
       }
 
       if (!sequenceData) return;
@@ -425,7 +426,7 @@ export const upsertTranslation =
       if (!doAction) return;
     }
 
-    _upsertTranslation(translationToUpsert);
+    _upsertTranslation?.(translationToUpsert);
   };
 
 export const selectAll = (props: LegacyBehaviorProps) => () => {

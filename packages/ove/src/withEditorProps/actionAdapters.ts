@@ -1,24 +1,25 @@
 import { actions } from "../redux";
 import addMetaToActionCreators from "../redux/utils/addMetaToActionCreators";
+import type {
+  LegacyActionMap,
+  LegacyConnectedEditorOwnProps,
+  LegacyDispatch,
+  LegacySelectionChangePayload,
+  LegacySelectionOrCaretChangeHandler
+} from "./types";
 
 const { bindActionCreators } = require("redux") as {
   bindActionCreators: (
-    actionCreators: Record<string, (...args: any[]) => any>,
-    dispatch: LegacyActionDispatch
-  ) => Record<string, (...args: any[]) => any>;
+    actionCreators: LegacyActionMap,
+    dispatch: LegacyDispatch
+  ) => LegacyActionMap;
 };
 
-export type LegacyActionDispatch = (...args: any[]) => any;
-
-export type LegacyActionAdapterOwnProps = Record<string, any> & {
+export type LegacyActionAdapterOwnProps = LegacyConnectedEditorOwnProps & {
   actionOverrides?: () => Record<string, unknown>;
-  caretPositionUpdate?: (...args: any[]) => any;
-  editorName: string;
-  onSelectionOrCaretChanged?: (payload: {
-    caretPosition: number;
-    selectionLayer: { start: number; end: number };
-  }) => void;
-  selectionLayerUpdate?: (...args: any[]) => any;
+  caretPositionUpdate?: (caretPosition: number) => void;
+  onSelectionOrCaretChanged?: LegacySelectionOrCaretChangeHandler;
+  selectionLayerUpdate?: (selectionLayer: LegacySelectionChangePayload) => void;
 };
 
 const defaultOverrides: Record<string, unknown> = {};
@@ -29,17 +30,14 @@ export function fakeActionOverrides() {
 
 export function getCombinedActions(
   editorName: string,
-  dispatch: LegacyActionDispatch,
+  dispatch: LegacyDispatch,
   ownProps: LegacyActionAdapterOwnProps,
-  actionsMap: Record<string, any> = actions
+  actionsMap: LegacyActionMap = actions
 ) {
   const meta = { editorName };
 
-  let metaActions = addMetaToActionCreators(actionsMap, meta) as Record<
-    string,
-    (...args: any[]) => any
-  >;
-  const overrides: Record<string, (...args: any[]) => any> = {};
+  let metaActions = addMetaToActionCreators(actionsMap, meta) as LegacyActionMap;
+  const overrides: LegacyActionMap = {};
 
   metaActions = {
     undo: () => {
@@ -64,7 +62,7 @@ export function getCombinedActions(
     ...overrides
   };
 
-  const actionsToPass: Record<string, (...args: any[]) => any> = {
+  const actionsToPass: LegacyActionMap = {
     ...metaActions
   };
 
@@ -88,7 +86,7 @@ export function getCombinedActions(
 }
 
 export function mapDispatchToEditorActions(
-  dispatch: LegacyActionDispatch,
+  dispatch: LegacyDispatch,
   ownProps: LegacyActionAdapterOwnProps
 ) {
   const { editorName } = ownProps;
