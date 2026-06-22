@@ -1,3 +1,4 @@
+import type * as React from "react";
 import type { SelectionRange, SequenceData } from "../core/types";
 
 export type LegacyInteractionEvent = {
@@ -66,12 +67,83 @@ export type LegacyInteractionContextInfo = {
 };
 
 export type LegacyInteractionProps = Record<string, any> & {
+  bpLimit?: number;
   caretPosition?: number;
+  clickOverrides?: Record<string, (...args: any[]) => unknown>;
+  copyOptions?: Record<string, unknown>;
+  disableBpEditing?: boolean | string;
   selectionLayer?: LegacyInteractionSelectionLayer;
   sequenceData?: LegacyInteractionSequenceData;
+  readOnly?: boolean | string;
+  rightClickOverrides?: Record<string, (...args: any[]) => unknown>;
+  showAminoAcidUnitAsCodon?: unknown;
+  updateSequenceData?: (sequenceData: Record<string, any>) => void;
+  wrappedInsertSequenceDataAtPositionOrRange?: (
+    sequenceDataToInsert: Record<string, any>,
+    existingSequenceData: Record<string, any>,
+    caretPositionOrRange: number | LegacyInteractionSelectionLayer,
+    options?: Record<string, any>
+  ) => Promise<[LegacyInteractionSequenceData, Record<string, any>]>;
   dimensions?: {
     width?: number;
     height?: number;
   };
   tabHeight?: number;
+};
+
+export type LegacyInteractionRuntimeProps = LegacyInteractionProps & {
+  editorName: string;
+  selectionLayer: LegacyInteractionSelectionLayer;
+  sequenceData: LegacyInteractionSequenceData;
+  store: {
+    getState(): {
+      VectorEditor: Record<
+        string,
+        {
+          sequenceData: LegacyInteractionSequenceData;
+          copyOptions: Record<string, unknown>;
+          selectionLayer: LegacyInteractionSelectionLayer;
+        }
+      >;
+    };
+  };
+  updateSequenceData(sequenceData: Record<string, any>): void;
+  wrappedInsertSequenceDataAtPositionOrRange: (
+    sequenceDataToInsert: Record<string, any>,
+    existingSequenceData: Record<string, any>,
+    caretPositionOrRange: number | LegacyInteractionSelectionLayer,
+    options?: Record<string, any>
+  ) => Promise<[LegacyInteractionSequenceData, Record<string, any>]>;
+};
+
+export type SequenceInsertPayload = {
+  sequence?: string;
+  proteinSequence?: string;
+  isProtein?: boolean;
+  textToCopy?: string;
+  [key: string]: any;
+};
+
+export type LegacyClipboardHandles = Record<
+  string,
+  { destroy(): void } | undefined
+>;
+
+export type LegacySequenceDataRef = {
+  current?: SequenceInsertPayload;
+};
+
+export type LegacyInteractionMenuDependencies = {
+  ConnectedMenu: React.ComponentType<Record<string, any>>;
+  clipboardHandles: LegacyClipboardHandles;
+  commandEnhancer?: unknown;
+  handleCopy: EventListener;
+  handleCut: EventListener;
+  insertHelper: {
+    onClick: (e: unknown, ctxInfo: LegacyInteractionContextInfo) => void;
+  };
+  props: LegacyInteractionRuntimeProps;
+  sequenceDataToCopyRef: LegacySequenceDataRef;
+  setIsCut(value: boolean): void;
+  setSequenceDataToCopy(value?: SequenceInsertPayload): void;
 };

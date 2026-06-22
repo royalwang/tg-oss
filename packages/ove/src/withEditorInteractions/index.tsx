@@ -54,23 +54,26 @@ import {
 } from "./enhancerAssembly";
 import type {
   LegacyClipboardLikeEvent as ClipboardLikeEvent,
+  LegacyClipboardHandles,
   LegacyInteractionAnnotation as InteractionAnnotation,
   LegacyInteractionContextInfo as ContextInfo,
+  LegacyInteractionMenuDependencies,
   LegacyInteractionProps,
+  LegacyInteractionRuntimeProps,
   LegacyInteractionSelectionLayer as LegacySelectionLayer,
-  LegacyInteractionSequenceData as LegacySequenceData
+  LegacyInteractionSequenceData as LegacySequenceData,
+  LegacySequenceDataRef,
+  SequenceInsertPayload
 } from "./types";
-
-type SequenceInsertPayload = {
-  sequence?: string;
-  proteinSequence?: string;
-  isProtein?: boolean;
-  textToCopy?: string;
-  [key: string]: any;
-};
 
 const defaultSelectionLayer: LegacySelectionLayer = { start: -1, end: -1 };
 const defaultSequenceData: LegacySequenceData = { sequence: "" };
+
+function asInteractionRuntimeProps(
+  props: LegacyInteractionProps
+): LegacyInteractionRuntimeProps {
+  return props as LegacyInteractionRuntimeProps;
+}
 
 const annotationClickHandlers = [
   "orfClicked",
@@ -98,8 +101,8 @@ function VectorInteractionHOC(Component: any) {
     commandEnhancer?: unknown;
     ConnectedMenu: React.ComponentType<Record<string, any>>;
     node?: HTMLDivElement | null;
-    clipboardHandles?: Record<string, any>;
-    sequenceDataToCopyRef?: { current?: Record<string, any> };
+    clipboardHandles?: LegacyClipboardHandles;
+    sequenceDataToCopyRef?: LegacySequenceDataRef;
     sequenceDataToCopy?: SequenceInsertPayload;
     isCut?: boolean;
 
@@ -411,7 +414,7 @@ function VectorInteractionHOC(Component: any) {
         updateSequenceData,
         wrappedInsertSequenceDataAtPositionOrRange,
         caretPositionUpdate
-      } = this.props;
+      } = asInteractionRuntimeProps(this.props);
       const sequenceLength = sequenceData.sequence.length;
       if (disableBpEditing) {
         return this.createDisableBpEditingMsg();
@@ -525,11 +528,11 @@ function VectorInteractionHOC(Component: any) {
       }
     };
 
-    getSelectionMenuOptions = (annotation: Record<string, any>) => {
+    getSelectionMenuOptions = (annotation: InteractionAnnotation) => {
       this.clipboardHandles = this.clipboardHandles || {};
       this.sequenceDataToCopyRef = this.sequenceDataToCopyRef || {};
-      return buildSelectionMenuOptions(annotation, {
-        props: this.props as any,
+      const menuDependencies: LegacyInteractionMenuDependencies = {
+        props: asInteractionRuntimeProps(this.props),
         handleCopy: this.handleCopy as unknown as EventListener,
         handleCut: this.handleCut as unknown as EventListener,
         insertHelper: this.insertHelper,
@@ -541,6 +544,11 @@ function VectorInteractionHOC(Component: any) {
         setIsCut: (value: boolean) => {
           this.isCut = value;
         },
+        ConnectedMenu: this.ConnectedMenu,
+        commandEnhancer: this.commandEnhancer
+      };
+      return buildSelectionMenuOptions(annotation, {
+        ...menuDependencies,
         getGenbankFromSelection
       });
     };
@@ -872,7 +880,7 @@ async function insertAndSelectHelper({
     caretPosition = -1,
     selectionLayer = defaultSelectionLayer,
     bpLimit
-  } = props;
+  } = asInteractionRuntimeProps(props);
   const [newSeqData, { maintainOriginSplit, abortSeqChange }] =
     await wrappedInsertSequenceDataAtPositionOrRange(
       seqDataToInsert,
@@ -904,7 +912,8 @@ async function insertAndSelectHelper({
       ? caretPosition
       : selectionLayer.start > selectionLayer.end
         ? maintainOriginSplit
-          ? newSeqData.size - selectionStartDistanceFromEnd
+          ? (newSeqData.size ?? newSeqData.sequence.length) -
+            selectionStartDistanceFromEnd
           : 0
         : selectionLayer.start;
   const newSelectionLayerEnd =

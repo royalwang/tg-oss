@@ -15,16 +15,17 @@ import {
 } from "../MenuBar/defaultConfig";
 import { getSelFromWrappedAddon } from "../utils/editorUtils";
 import type {
+  LegacyClipboardHandles,
   LegacyInteractionAnnotation as InteractionAnnotation,
+  LegacyInteractionRuntimeProps,
   LegacyInteractionSelectionLayer,
-  LegacyInteractionSequenceData as InteractionSequenceData
+  LegacyInteractionSequenceData as InteractionSequenceData,
+  SequenceInsertPayload
 } from "./types";
 
 type ClipboardInstance = {
   destroy(): void;
 };
-
-type ClipboardHandles = Record<string, ClipboardInstance | undefined>;
 
 type InteractionCopyOptions = {
   partialFeatures?: boolean;
@@ -34,10 +35,7 @@ type InteractionCopyOptions = {
   [key: string]: unknown;
 };
 
-type InteractionProps = Record<string, any> & {
-  editorName: string;
-  sequenceData: InteractionSequenceData;
-  selectionLayer: LegacyInteractionSelectionLayer;
+type InteractionProps = LegacyInteractionRuntimeProps & {
   annotation?: InteractionAnnotation;
   store: {
     getState(): {
@@ -58,9 +56,9 @@ type CopyMenuBuilderOptions = {
   handleCopy: EventListener;
   handleCut: EventListener;
   insertHelper: Record<string, unknown>;
-  clipboardHandles: ClipboardHandles;
-  sequenceDataToCopyRef: { current?: Record<string, any> };
-  setSequenceDataToCopy(value?: Record<string, any>): void;
+  clipboardHandles: LegacyClipboardHandles;
+  sequenceDataToCopyRef: { current?: SequenceInsertPayload };
+  setSequenceDataToCopy(value?: SequenceInsertPayload): void;
   setIsCut(value: boolean): void;
   getGenbankFromSelection(
     selectedSeqData: Record<string, any>,
@@ -77,7 +75,7 @@ type RightClickEnhancerOptions = {
 };
 
 function registerClipboardListener(
-  clipboardHandles: ClipboardHandles,
+  clipboardHandles: LegacyClipboardHandles,
   handleKey: string,
   className: string,
   builder: () => ClipboardInstance
@@ -296,7 +294,7 @@ export function buildCopyOptions({
 }
 
 export function buildSelectionMenuOptions(
-  annotation: Record<string, any>,
+  annotation: InteractionAnnotation,
   options: CopyMenuBuilderOptions
 ) {
   return [
