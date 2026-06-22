@@ -12,27 +12,29 @@ import {
   type LegacyWithEditorPropsOwnProps
 } from "./stateAdapters";
 import { buildNoReduxEditorProps } from "./mergeAdapters";
-
-type LegacyOwnProps = LegacyWithEditorPropsOwnProps & Record<string, any>;
-type LegacyEditorDisplayState = Record<string, any>;
+import type {
+  LegacyConnectedEditorOwnProps,
+  LegacyEditorConnectedState,
+  LegacyNoReduxEditorProps
+} from "./types";
 
 export type LegacyConnectToEditorMapper = (
-  editor: Record<string, any>,
-  ownProps: LegacyOwnProps,
+  editor: LegacyEditorConnectedState,
+  ownProps: LegacyConnectedEditorOwnProps,
   ...rest: any[]
 ) => Record<string, any>;
 
 export function mapEditorStateToProps(
   state: LegacyRootState,
-  ownProps: LegacyOwnProps
-): LegacyEditorDisplayState {
+  ownProps: LegacyConnectedEditorOwnProps
+): LegacyEditorConnectedState {
   const { editorName, readOnly } = ownProps;
   const editorState = getEditorState(state, editorName);
   const { VectorEditor } = state;
   const { __allEditorsOptions } = VectorEditor;
 
   if (!editorState) {
-    return (editorReducer as any)({}, {}) as LegacyEditorDisplayState;
+    return (editorReducer as any)({}, {}) as LegacyEditorConnectedState;
   }
 
   const sequenceLength = selectors.sequenceLengthSelector(editorState);
@@ -52,25 +54,25 @@ export function mapEditorStateToProps(
     },
     sharedOptions: __allEditorsOptions,
     state
-  });
+  }) as LegacyEditorConnectedState;
 }
 
 export function createConnectedEditorMapper(fn?: LegacyConnectToEditorMapper) {
   return (
     state: LegacyRootState,
-    ownProps: LegacyOwnProps,
+    ownProps: LegacyConnectedEditorOwnProps,
     ...rest: any[]
   ) => {
     const editor = buildConnectedEditorState(
       state,
       ownProps.editorName,
       ownProps
-    );
+    ) as LegacyEditorConnectedState;
 
     return fn ? fn(editor, ownProps, ...rest, state) : {};
   };
 }
 
-export const withEditorPropsNoRedux = withProps((props: Record<string, any>) => {
+export const withEditorPropsNoRedux = withProps((props: LegacyNoReduxEditorProps) => {
   return buildNoReduxEditorProps(props);
 });

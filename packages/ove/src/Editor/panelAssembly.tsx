@@ -6,6 +6,7 @@ import {
   normalizeLegacyPanelEntry,
   type LegacyPanelMap
 } from "../registries/panelRegistryAdapter";
+import type { EditorShellProps } from "./types";
 
 export type LegacyEditorPanelTab = PanelTab & Record<string, unknown>;
 export type LegacyEditorPanelGroup = LegacyEditorPanelTab[];
@@ -27,7 +28,7 @@ export type PanelStateBindings = {
 export type EditorPanelRenderOptions = {
   panelGroup: LegacyEditorPanelGroup;
   resolvedPanelMap: LegacyPanelMap;
-  hostProps: Record<string, unknown>;
+  hostProps: EditorShellProps;
   userDefinedHandlersAndOpts?: string[];
   editorName: string;
   editorDimensions: Record<string, unknown>;
@@ -81,7 +82,7 @@ export function getActivePanelRuntime(
 }
 
 function getPanelSpecificSpreadProps(
-  hostProps: Record<string, unknown>,
+  hostProps: EditorShellProps,
   panelSpecificPropsToSpread?: string[]
 ): Record<string, unknown> {
   if (!panelSpecificPropsToSpread?.length) return {};

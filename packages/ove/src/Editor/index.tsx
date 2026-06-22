@@ -14,6 +14,7 @@ import VersionHistoryView from "../VersionHistoryView";
 import { importSequenceFromFile } from "../withEditorProps";
 import { showAddOrEditAnnotationDialog } from "../GlobalDialogUtils";
 import { connectToEditor, handleSave } from "../withEditorProps";
+import type { LegacyEditorConnectedState } from "../withEditorProps/types";
 import CommandHotkeyHandler from "./CommandHotkeyHandler";
 import { ReflexContainer } from "../Reflex";
 import { ToolBar } from "../ToolBar";
@@ -593,21 +594,22 @@ export class Editor extends React.Component<EditorProps, EditorState> {
 export default compose(
   connectToEditor(
     (
-      {
+      editor,
+      { additionalEnzymes }: Record<string, any>
+    ) => {
+      const {
         panelsShown,
         annotationsToSupport,
         versionHistory,
         sequenceData = { sequence: "" },
         selectionLayer
-      }: {
+      } = editor as LegacyEditorConnectedState & {
         panelsShown?: PanelGroup[];
         annotationsToSupport?: EditorShellProps["annotationsToSupport"];
         versionHistory?: EditorVersionHistoryState;
         sequenceData?: SequenceData;
         selectionLayer?: SelectionRange;
-      },
-      { additionalEnzymes }: Record<string, any>
-    ) => {
+      };
       return {
         additionalEnzymes: selectors.getAdditionalEnzymesSelector(
           null,

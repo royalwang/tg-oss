@@ -1,17 +1,9 @@
 import { buildNoReduxEditorSequenceData } from "./stateAdapters";
-
-export type LegacyDispatch = (action: Record<string, any>) => void;
-
-export type LegacyMergeProps = Record<string, any> & {
-  annotationToAdd?: {
-    formName: string;
-  };
-};
-
-export type LegacyDispatchProps = Record<string, any> & {
-  dispatch: LegacyDispatch;
-  selectionLayerUpdate?: (selection: Record<string, any>) => void;
-};
+import type {
+  LegacyEditorConnectedState,
+  LegacyEditorDispatchProps,
+  LegacyNoReduxEditorProps
+} from "./types";
 
 function createReduxFormChangeAction(
   formName: string,
@@ -31,8 +23,8 @@ function createReduxFormChangeAction(
 }
 
 export function mergeConnectedEditorProps(
-  mapProps: LegacyMergeProps,
-  dispatchProps: LegacyDispatchProps,
+  mapProps: LegacyEditorConnectedState,
+  dispatchProps: LegacyEditorDispatchProps,
   ownProps: Record<string, any>
 ) {
   const toSpread: Record<string, any> = {};
@@ -62,7 +54,7 @@ export function mergeConnectedEditorProps(
   return { ...ownProps, ...mapProps, ...dispatchProps, ...toSpread };
 }
 
-export function buildNoReduxEditorProps(props: Record<string, any>) {
+export function buildNoReduxEditorProps(props: LegacyNoReduxEditorProps) {
   return {
     sequenceData: buildNoReduxEditorSequenceData(props)
   };
