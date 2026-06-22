@@ -48,6 +48,7 @@ import {
   buildDropHandlerChromeStyle,
   buildGlobalDialogProps,
   buildHotkeyHandlerProps,
+  buildStatusBarChromeProps,
   buildToolbarChromeProps,
   PreviewModeSurface
 } from "./shellAssembly";
@@ -66,6 +67,10 @@ import type {
   SequenceData,
   SelectionRange
 } from "../core/types";
+import type {
+  EditorShellProps,
+  EditorVersionHistoryState
+} from "./types";
 
 import "../Reflex/reflex-styles.css";
 import "./style.css";
@@ -77,82 +82,7 @@ type LegacyAnnotationRecord = {
   [key: string]: unknown;
 };
 
-type EditorProps = {
-  initialAnnotationToEdit?: string;
-  shouldAutosave?: boolean;
-  handleSave: () => void;
-  collapseSplitScreen: (panelId: string) => void;
-  sequenceData: SequenceData;
-  filteredRestrictionEnzymesUpdate: (value: unknown) => void;
-  panelsShown: PanelGroup[];
-  panelsShownUpdate: (panels: PanelGroup[]) => void;
-  previewModeButtonMenu?: any;
-  togglePreviewFullscreen?: () => void;
-  onPreviewModeFullscreenClose?: () => void;
-  allowPanelTabDraggable?: boolean;
-  annotationsToSupport?: any;
-  caretPositionUpdate?: (position: number) => void;
-  closePanel: (id: string) => void;
-  displayMenuBarAboveTools?: boolean;
-  editorName: EditorName;
-  fullScreenOffsets?: {
-    xOffset?: number;
-    yOffset?: number;
-  };
-  expandTabToSplitScreen: (id: string) => void;
-  extraRightSidePanel?: React.ReactNode;
-  getSequenceAtVersion?: unknown;
-  getVersionList?: unknown;
-  handleFullscreenClose?: () => void;
-  height?: number | string | null;
-  hideSingleImport?: boolean;
-  hideStatusBar?: boolean;
-  hoveredId?: unknown;
-  isFullscreen?: boolean;
-  maxInsertSize?: unknown;
-  getAcceptedInsertChars?: any;
-  showAminoAcidUnitAsCodon?: boolean;
-  maxAnnotationsToDisplay?: unknown;
-  minHeight?: number;
-  onlyShowLabelsThatDoNotFit?: boolean;
-  onSave?: unknown;
-  previewModeFullscreen?: boolean;
-  readOnly?: boolean;
-  selectionLayer?: SelectionRange;
-  setPanelAsActive: (id: string) => void;
-  showCircularity?: boolean;
-  showMenuBar?: boolean;
-  StatusBarProps?: any;
-  style?: React.CSSProperties;
-  togglePanelFullScreen: (id: string) => void;
-  ToolBarProps?: any;
-  updateSequenceData?: (...args: unknown[]) => void;
-  VersionHistoryViewProps?: any;
-  withRotateCircularView?: boolean;
-  withZoomCircularView?: boolean;
-  withZoomLinearView?: boolean;
-  withPreviewMode?: boolean;
-  noVersionHistory?: boolean;
-  versionHistory?: {
-    viewVersionHistory?: boolean;
-    [key: string]: unknown;
-  };
-  editorRegistries?: EditorRegistries;
-  panelMap?: LegacyPanelMap;
-  fontHeightMultiplier?: any;
-  rightClickOverrides?: any;
-  clickOverrides?: any;
-  doubleClickOverrides?: any;
-  nameFontSizeCircularView?: any;
-  onPanelTabClose?: (id: string) => boolean | void;
-  importSequenceFromFile?: (...args: unknown[]) => void;
-  modifyTools?: any;
-  contentLeft?: any;
-  beforeReadOnlyChange?: any;
-  menuSearchHotkey?: any;
-  collapsePanel: (id: string) => void;
-  [key: string]: unknown;
-};
+type EditorProps = EditorShellProps;
 type EditorState = {
   rotationRadians: number;
   zoomLevel: number;
@@ -365,12 +295,12 @@ export class Editor extends React.Component<EditorProps, EditorState> {
       setPanelAsActive,
       showCircularity,
       showMenuBar,
-      StatusBarProps = {},
+      statusBarProps = {},
       style = {},
       togglePanelFullScreen,
-      ToolBarProps = {},
+      toolBarProps = {},
       updateSequenceData,
-      VersionHistoryViewProps,
+      versionHistoryViewProps,
       withRotateCircularView = true,
       withZoomCircularView = true,
       withZoomLinearView = true,
@@ -395,7 +325,7 @@ export class Editor extends React.Component<EditorProps, EditorState> {
             sequenceData,
             getVersionList,
             getSequenceAtVersion,
-            ...VersionHistoryViewProps
+            ...versionHistoryViewProps
           }}
         />
       );
@@ -471,7 +401,7 @@ export class Editor extends React.Component<EditorProps, EditorState> {
       contentLeft: this.props.contentLeft,
       editorName,
       beforeReadOnlyChange: this.props.beforeReadOnlyChange,
-      toolBarProps: ToolBarProps
+      toolBarProps
     });
     const hotkeyHandlerProps = buildHotkeyHandlerProps({
       menuSearchHotkey: this.props.menuSearchHotkey,
@@ -484,6 +414,25 @@ export class Editor extends React.Component<EditorProps, EditorState> {
       editorName,
       pickedUserDefinedHandlersAndOpts,
       props: this.props
+    });
+    const statusBarPropsToPass = buildStatusBarChromeProps({
+      pickedUserDefinedHandlersAndOpts,
+      beforeReadOnlyChange: this.props.beforeReadOnlyChange,
+      disableBpEditing: this.props.disableBpEditing,
+      disableSetReadOnly: this.props.disableSetReadOnly,
+      isProtein: sequenceData.isProtein,
+      onSave,
+      onSelectionOrCaretChanged: this.props.onSelectionOrCaretChanged,
+      gcDecimalDigits: this.props.gcDecimalDigits,
+      showAvailability: this.props.showAvailability,
+      showCircularity,
+      showGCContentByDefault: this.props.showGCContentByDefault,
+      showMoleculeType: this.props.showMoleculeType,
+      showReadOnly: this.props.showReadOnly,
+      sequenceData,
+      editorName,
+      showAminoAcidUnitAsCodon,
+      statusBarProps
     });
     const reflexElementProps = {
       propagateDimensions: true,
@@ -628,21 +577,7 @@ export class Editor extends React.Component<EditorProps, EditorState> {
             </DragDropContext>
           </div>
           {!hideStatusBar && (
-            <StatusBar
-              {...pickedUserDefinedHandlersAndOpts}
-              isProtein={sequenceData.isProtein}
-              showCircularity={
-                !!(
-                  showCircularity &&
-                  !sequenceData.isProtein &&
-                  !sequenceData.isOligo &&
-                  !sequenceData.isRna
-                )
-              }
-              editorName={editorName}
-              showAminoAcidUnitAsCodon={showAminoAcidUnitAsCodon}
-              {...StatusBarProps}
-            />
+            <StatusBar {...statusBarPropsToPass} />
           )}
         </DropHandler>
         <GlobalDialog {...globalDialogProps} />
@@ -662,9 +597,15 @@ export default compose(
         panelsShown,
         annotationsToSupport,
         versionHistory,
-        sequenceData = {},
+        sequenceData = { sequence: "" },
         selectionLayer
-      }: Record<string, any>,
+      }: {
+        panelsShown?: PanelGroup[];
+        annotationsToSupport?: EditorShellProps["annotationsToSupport"];
+        versionHistory?: EditorVersionHistoryState;
+        sequenceData?: SequenceData;
+        selectionLayer?: SelectionRange;
+      },
       { additionalEnzymes }: Record<string, any>
     ) => {
       return {

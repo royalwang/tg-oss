@@ -5,6 +5,10 @@ import * as React from "react";
 import SimpleCircularOrLinearView from "../SimpleCircularOrLinearView";
 import { tabHeight } from "../constants";
 import type { EditorName, SequenceData, SelectionRange } from "../core/types";
+import type {
+  EditorAnnotationsToSupport,
+  EditorUiOverrideProps
+} from "./types";
 
 export type PreviewModeSurfaceProps = {
   style?: React.CSSProperties;
@@ -16,6 +20,23 @@ export type PreviewModeSurfaceProps = {
   selectionLayer?: SelectionRange;
   editorName: EditorName;
 };
+
+export type StatusBarChromeProps = {
+  beforeReadOnlyChange: unknown;
+  disableBpEditing: unknown;
+  disableSetReadOnly: unknown;
+  editorName: EditorName;
+  GCDecimalDigits: number | undefined;
+  isProtein: boolean | undefined;
+  onSave: unknown;
+  onSelectionOrCaretChanged: unknown;
+  showAminoAcidUnitAsCodon: unknown;
+  showAvailability?: boolean;
+  showCircularity?: boolean;
+  showGCContentByDefault: unknown;
+  showMoleculeType?: boolean;
+  showReadOnly?: boolean;
+} & EditorUiOverrideProps;
 
 export function PreviewModeSurface({
   style,
@@ -78,19 +99,16 @@ export function buildToolbarChromeProps(args: {
   displayMenuBarAboveTools?: boolean;
   handleFullscreenClose?: () => void;
   togglePreviewFullscreen(): void;
-  isProtein?: boolean;
+  isProtein: boolean | undefined;
   userDefinedHandlersAndOpts?: string[];
-  annotationsToSupport?: {
-    primers?: boolean;
-    [key: string]: unknown;
-  };
+  annotationsToSupport?: EditorAnnotationsToSupport;
   isFullscreen?: boolean;
   previewModeFullscreen?: boolean;
   modifyTools?: (items: React.ReactNode[]) => React.ReactNode[];
   contentLeft?: React.ReactNode;
   editorName: EditorName;
   beforeReadOnlyChange?: unknown;
-  toolBarProps?: Record<string, unknown>;
+  toolBarProps?: EditorUiOverrideProps;
 }) {
   const {
     pickedUserDefinedHandlersAndOpts,
@@ -162,17 +180,37 @@ export function buildHotkeyHandlerProps(args: {
 
 export function buildStatusBarChromeProps(args: {
   pickedUserDefinedHandlersAndOpts: Record<string, unknown>;
+  beforeReadOnlyChange: unknown;
+  disableBpEditing: unknown;
+  disableSetReadOnly: unknown;
   isProtein?: boolean;
+  onSave: unknown;
+  onSelectionOrCaretChanged: unknown;
+  gcDecimalDigits?: number;
+  showAvailability?: boolean;
   showCircularity?: boolean;
+  showGCContentByDefault: unknown;
+  showMoleculeType?: boolean;
+  showReadOnly?: boolean;
   sequenceData: SequenceData;
   editorName: EditorName;
-  showAminoAcidUnitAsCodon?: unknown;
-  statusBarProps?: Record<string, unknown>;
-}) {
+  showAminoAcidUnitAsCodon: unknown;
+  statusBarProps?: EditorUiOverrideProps;
+}): StatusBarChromeProps {
   const {
     pickedUserDefinedHandlersAndOpts,
+    beforeReadOnlyChange,
+    disableBpEditing,
+    disableSetReadOnly,
     isProtein,
+    onSave,
+    onSelectionOrCaretChanged,
+    gcDecimalDigits,
+    showAvailability,
     showCircularity,
+    showGCContentByDefault,
+    showMoleculeType,
+    showReadOnly,
     sequenceData,
     editorName,
     showAminoAcidUnitAsCodon,
@@ -181,17 +219,27 @@ export function buildStatusBarChromeProps(args: {
 
   return {
     ...pickedUserDefinedHandlersAndOpts,
+    beforeReadOnlyChange,
+    disableBpEditing,
+    disableSetReadOnly,
+    onSave,
+    onSelectionOrCaretChanged,
+    GCDecimalDigits: gcDecimalDigits,
     isProtein,
+    showAvailability,
     showCircularity: !!(
       showCircularity &&
       !sequenceData.isProtein &&
       !sequenceData.isOligo &&
       !sequenceData.isRna
     ),
+    showGCContentByDefault,
+    showMoleculeType,
+    showReadOnly,
     editorName,
     showAminoAcidUnitAsCodon,
     ...statusBarProps
-  };
+  } as StatusBarChromeProps;
 }
 
 export function buildGlobalDialogProps(args: {
