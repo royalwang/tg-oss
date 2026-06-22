@@ -6,12 +6,12 @@ import selectors from "../selectors";
 import {
   buildEditorDisplayState,
   buildConnectedEditorState,
-  buildNoReduxEditorSequenceData,
   getEditorState,
   resolveAnnotationToAdd,
   type LegacyRootState,
   type LegacyWithEditorPropsOwnProps
 } from "./stateAdapters";
+import { buildNoReduxEditorProps } from "./mergeAdapters";
 
 type LegacyOwnProps = LegacyWithEditorPropsOwnProps & Record<string, any>;
 type LegacyEditorDisplayState = Record<string, any>;
@@ -72,7 +72,5 @@ export function createConnectedEditorMapper(fn?: LegacyConnectToEditorMapper) {
 }
 
 export const withEditorPropsNoRedux = withProps((props: Record<string, any>) => {
-  return {
-    sequenceData: buildNoReduxEditorSequenceData(props)
-  };
+  return buildNoReduxEditorProps(props);
 });
