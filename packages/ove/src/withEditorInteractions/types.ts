@@ -5,6 +5,7 @@ export type LegacyInteractionEvent = {
   altKey?: boolean;
   metaKey?: boolean;
   shiftKey?: boolean;
+  shiftHeld?: boolean;
   preventDefault?(): void;
   stopPropagation?(): void;
   persist?(): void;
@@ -146,4 +147,53 @@ export type LegacyInteractionMenuDependencies = {
   sequenceDataToCopyRef: LegacySequenceDataRef;
   setIsCut(value: boolean): void;
   setSequenceDataToCopy(value?: SequenceInsertPayload): void;
+};
+
+export type LegacyInteractionStateProps = {
+  selectionLayer?: LegacyInteractionSelectionLayer;
+  ignoreGapsOnHighlight?: boolean;
+  caretPosition?: number;
+  caretPositionUpdate(position: number): void;
+  selectionLayerUpdate(selectionLayer: LegacyInteractionSelectionLayer): void;
+  annotationSelect(annotation: LegacyInteractionAnnotation): void;
+  annotationDeselectAll(value: unknown): void;
+  propertiesViewTabUpdate(
+    tabId: string,
+    annotation: LegacyInteractionAnnotation
+  ): void;
+  doubleClickOverrides?: Record<string, (args: any) => unknown>;
+};
+
+export type LegacyInteractionAnnotationActionArgs = {
+  event: LegacyInteractionEvent;
+  annotation: LegacyInteractionAnnotation;
+};
+
+export type LegacyInteractionMenuDialog = (
+  options: Record<string, any>
+) => void;
+
+export type LegacyAnnotationMenuDependencies = {
+  props: {
+    readOnly?: boolean;
+    annotationsToSupport?: {
+      parts?: boolean;
+    };
+    sequenceData?: {
+      parts?:
+        | LegacyInteractionAnnotation[]
+        | Record<string, LegacyInteractionAnnotation>;
+    };
+    selectionLayerUpdate(selection: Record<string, unknown>): void;
+    upsertPart?(part: Record<string, unknown>): void;
+    annotationVisibilityToggle?(type: string): void;
+  };
+  getSelectionMenuOptions(annotation: LegacyInteractionAnnotation): any[];
+  annotationClicked(args: LegacyInteractionAnnotationActionArgs): void;
+  warningDoubleClicked(args: {
+    event: unknown;
+    annotation: LegacyInteractionAnnotation;
+    doNotStopPropagation?: boolean;
+  }): void;
+  showDialog: LegacyInteractionMenuDialog;
 };

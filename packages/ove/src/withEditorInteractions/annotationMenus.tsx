@@ -3,6 +3,7 @@ import * as React from "react";
 import { some } from "lodash-es";
 import { showConfirmationDialog } from "@teselagen/ui";
 import type {
+  LegacyAnnotationMenuDependencies as AnnotationMenuDependencies,
   LegacyInteractionAnnotation as MenuAnnotation,
   LegacyInteractionEvent as AnnotationMenuEvent
 } from "./types";
@@ -10,32 +11,6 @@ import type {
 type AnnotationMenuArgs = {
   annotation: MenuAnnotation;
   event?: AnnotationMenuEvent;
-};
-
-type AnnotationMenuDependencies = {
-  props: {
-    readOnly?: boolean;
-    annotationsToSupport?: {
-      parts?: boolean;
-    };
-    sequenceData?: {
-      parts?: MenuAnnotation[] | Record<string, MenuAnnotation>;
-    };
-    selectionLayerUpdate(selection: Record<string, unknown>): void;
-    upsertPart?(part: Record<string, unknown>): void;
-    annotationVisibilityToggle?(type: string): void;
-  };
-  getSelectionMenuOptions(annotation: MenuAnnotation): any[];
-  annotationClicked(args: {
-    annotation: MenuAnnotation;
-    event: Record<string, any>;
-  }): void;
-  warningDoubleClicked(args: {
-    event: unknown;
-    annotation: MenuAnnotation;
-    doNotStopPropagation?: boolean;
-  }): void;
-  showDialog(options: Record<string, any>): void;
 };
 
 function getIsFromRowView(event?: AnnotationMenuEvent) {

@@ -4,29 +4,19 @@ import { showConfirmationDialog } from "@teselagen/ui";
 
 import { showAddOrEditAnnotationDialog } from "../GlobalDialogUtils";
 import type {
+  LegacyInteractionAnnotationActionArgs,
   LegacyInteractionAnnotation as LegacyAnnotation,
   LegacyInteractionEvent,
+  LegacyInteractionStateProps,
   LegacyInteractionSelectionLayer as LegacySelectionLayer
 } from "./types";
 
 const defaultSelectionLayer: LegacySelectionLayer = { start: -1, end: -1 };
 
-type LegacyInteractionProps = {
-  selectionLayer?: LegacySelectionLayer;
-  ignoreGapsOnHighlight?: boolean;
-  caretPosition?: number;
-  caretPositionUpdate(position: number): void;
-  selectionLayerUpdate(selectionLayer: LegacySelectionLayer): void;
-  annotationSelect(annotation: LegacyAnnotation): void;
-  annotationDeselectAll(value: unknown): void;
-  propertiesViewTabUpdate(tabId: string, annotation: LegacyAnnotation): void;
-  doubleClickOverrides?: Record<string, (args: any) => unknown>;
-};
-
 type AnnotationClickOptions = {
   event: LegacyInteractionEvent;
   annotation: LegacyAnnotation;
-  props: LegacyInteractionProps;
+  props: LegacyInteractionStateProps;
   updateSelectionOrCaret(
     shiftHeld: boolean | undefined,
     newRangeOrCaret: unknown
@@ -47,7 +37,7 @@ function focusInteractionWrapper(event: LegacyInteractionEvent) {
 }
 
 export function updateCaretPositionIfChanged(
-  props: LegacyInteractionProps,
+  props: LegacyInteractionStateProps,
   position: number
 ) {
   const { caretPosition = -1 } = props;
@@ -58,7 +48,7 @@ export function updateCaretPositionIfChanged(
 }
 
 export function updateSelectionLayerIfChanged(
-  props: LegacyInteractionProps,
+  props: LegacyInteractionStateProps,
   newSelection?: LegacySelectionLayer
 ) {
   const {
@@ -175,7 +165,7 @@ export function handleWarningDoubleClick({
 
 export function handleAnnotationDoubleClick(
   type: "feature" | "part" | "primer",
-  props: LegacyInteractionProps,
+  props: LegacyInteractionStateProps,
   { event, annotation }: AnnotationDoubleClickOptions
 ) {
   const overrideKey = `${type}DoubleClicked`;
