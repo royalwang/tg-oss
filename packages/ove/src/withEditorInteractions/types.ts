@@ -169,9 +169,12 @@ export type LegacyInteractionAnnotationActionArgs = {
   annotation: LegacyInteractionAnnotation;
 };
 
-export type LegacyInteractionMenuDialog = (
-  options: Record<string, any>
-) => void;
+export type LegacyInteractionMenuDialog = (options: {
+  ModalComponent?: any;
+  dialogType?: any;
+  props?: any;
+  overrideName?: any;
+}) => void;
 
 export type LegacyAnnotationMenuDependencies = {
   props: {

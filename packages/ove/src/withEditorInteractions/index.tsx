@@ -53,13 +53,17 @@ import {
   createWithEditorInteractionsEnhancer
 } from "./enhancerAssembly";
 import type {
+  LegacyAnnotationMenuDependencies,
   LegacyClipboardLikeEvent as ClipboardLikeEvent,
   LegacyClipboardHandles,
+  LegacyInteractionAnnotationActionArgs,
   LegacyInteractionAnnotation as InteractionAnnotation,
   LegacyInteractionContextInfo as ContextInfo,
+  LegacyInteractionEvent,
   LegacyInteractionMenuDependencies,
   LegacyInteractionProps,
   LegacyInteractionRuntimeProps,
+  LegacyInteractionStateProps,
   LegacyInteractionSelectionLayer as LegacySelectionLayer,
   LegacyInteractionSequenceData as LegacySequenceData,
   LegacySequenceDataRef,
@@ -73,6 +77,12 @@ function asInteractionRuntimeProps(
   props: LegacyInteractionProps
 ): LegacyInteractionRuntimeProps {
   return props as LegacyInteractionRuntimeProps;
+}
+
+function asInteractionStateProps(
+  props: LegacyInteractionProps
+): LegacyInteractionStateProps {
+  return props as LegacyInteractionStateProps;
 }
 
 const annotationClickHandlers = [
@@ -462,24 +472,21 @@ function VectorInteractionHOC(Component: any) {
     };
 
     caretPositionUpdate = (position: number) => {
-      updateCaretPositionIfChanged(this.props as any, position);
+      updateCaretPositionIfChanged(asInteractionStateProps(this.props), position);
     };
 
     selectionLayerUpdate = (newSelection: LegacySelectionLayer) => {
-      updateSelectionLayerIfChanged(this.props as any, newSelection);
+      updateSelectionLayerIfChanged(
+        asInteractionStateProps(this.props),
+        newSelection
+      );
     };
 
-    annotationClicked = ({
-      event,
-      annotation
-    }: {
-      event: Record<string, any>;
-      annotation: Record<string, any>;
-    }) => {
+    annotationClicked = ({ event, annotation }: LegacyInteractionAnnotationActionArgs) => {
       handleAnnotationClick({
         event,
         annotation,
-        props: this.props as any,
+        props: asInteractionStateProps(this.props),
         updateSelectionOrCaret: this.updateSelectionOrCaret
       });
     };
@@ -487,14 +494,11 @@ function VectorInteractionHOC(Component: any) {
     cutsiteClicked_localOverride = ({
       event,
       annotation
-    }: {
-      event: Record<string, any>;
-      annotation: Record<string, any>;
-    }) => {
+    }: LegacyInteractionAnnotationActionArgs) => {
       handleCutsiteClick({
         event,
         annotation,
-        props: this.props as any,
+        props: asInteractionStateProps(this.props),
         updateSelectionOrCaret: this.updateSelectionOrCaret
       });
     };
@@ -504,14 +508,14 @@ function VectorInteractionHOC(Component: any) {
       annotation,
       doNotStopPropagation
     }: {
-      event: Record<string, any>;
-      annotation: Record<string, any>;
+      event: LegacyInteractionEvent;
+      annotation: InteractionAnnotation;
       doNotStopPropagation?: boolean;
     }) => {
       handleWarningDoubleClick({
         event,
         annotation,
-        props: this.props as any,
+        props: asInteractionStateProps(this.props),
         updateSelectionOrCaret: this.updateSelectionOrCaret,
         doNotStopPropagation
       });
@@ -562,9 +566,24 @@ function VectorInteractionHOC(Component: any) {
       return handler({ event, ...rest }, this.props);
     };
 
+    getAnnotationMenuDependencies = (): LegacyAnnotationMenuDependencies => ({
+      props: asInteractionStateProps(this.props) as LegacyAnnotationMenuDependencies["props"],
+      getSelectionMenuOptions: this.getSelectionMenuOptions,
+      annotationClicked: this.annotationClicked,
+      warningDoubleClicked: this.warningDoubleClicked,
+      showDialog: options => {
+        showDialog(options as {
+          ModalComponent: any;
+          dialogType: any;
+          props: any;
+          overrideName: any;
+        });
+      }
+    });
+
     enhanceRightClickAction = (action: any, key: string) =>
       createRightClickActionEnhancer({
-        props: this.props as any,
+        props: this.props,
         commandEnhancer: this.commandEnhancer,
         ConnectedMenu: this.ConnectedMenu,
         handleCopy: this.handleCopy as unknown as EventListener,
@@ -638,7 +657,7 @@ function VectorInteractionHOC(Component: any) {
     );
 
     deletionLayerRightClicked = this.enhanceRightClickAction(
-      ({ annotation }: { annotation: Record<string, any> }) => {
+      ({ annotation }: { annotation: InteractionAnnotation }) => {
         const { editorName, dispatch } = this.props;
         return [
           {
@@ -657,48 +676,30 @@ function VectorInteractionHOC(Component: any) {
     );
 
     partRightClicked = this.enhanceRightClickAction(
-      ({ annotation, event }: { annotation: Record<string, any>; event: any }) => {
+      ({ annotation, event }: { annotation: InteractionAnnotation; event: LegacyInteractionEvent }) => {
         return buildPartRightClickMenu(
           { annotation, event },
-          {
-            props: this.props as any,
-            getSelectionMenuOptions: this.getSelectionMenuOptions,
-            annotationClicked: this.annotationClicked,
-            warningDoubleClicked: this.warningDoubleClicked,
-            showDialog: showDialog as any
-          }
+          this.getAnnotationMenuDependencies()
         );
       },
       "partRightClicked"
     );
 
     warningRightClicked = this.enhanceRightClickAction(
-      ({ annotation, event }: { annotation: Record<string, any>; event: any }) => {
+      ({ annotation, event }: { annotation: InteractionAnnotation; event: LegacyInteractionEvent }) => {
         return buildWarningRightClickMenu(
           { annotation, event },
-          {
-            props: this.props as any,
-            getSelectionMenuOptions: this.getSelectionMenuOptions,
-            annotationClicked: this.annotationClicked,
-            warningDoubleClicked: this.warningDoubleClicked,
-            showDialog: showDialog as any
-          }
+          this.getAnnotationMenuDependencies()
         );
       },
       "warningRightClicked"
     );
 
     featureRightClicked = this.enhanceRightClickAction(
-      ({ annotation, event }: { annotation: Record<string, any>; event: any }) => {
+      ({ annotation, event }: { annotation: InteractionAnnotation; event: LegacyInteractionEvent }) => {
         return buildFeatureRightClickMenu(
           { annotation, event },
-          {
-            props: this.props as any,
-            getSelectionMenuOptions: this.getSelectionMenuOptions,
-            annotationClicked: this.annotationClicked,
-            warningDoubleClicked: this.warningDoubleClicked,
-            showDialog: showDialog as any
-          }
+          this.getAnnotationMenuDependencies()
         );
       },
       "featureRightClicked"
@@ -710,61 +711,43 @@ function VectorInteractionHOC(Component: any) {
     );
 
     primerRightClicked = this.enhanceRightClickAction(
-      ({ annotation, event }: { annotation: Record<string, any>; event: any }) => {
+      ({ annotation, event }: { annotation: InteractionAnnotation; event: LegacyInteractionEvent }) => {
         return buildPrimerRightClickMenu(
           { annotation, event },
-          {
-            props: this.props as any,
-            getSelectionMenuOptions: this.getSelectionMenuOptions,
-            annotationClicked: this.annotationClicked,
-            warningDoubleClicked: this.warningDoubleClicked,
-            showDialog: showDialog as any
-          }
+          this.getAnnotationMenuDependencies()
         );
       },
       "primerRightClicked"
     );
 
     orfRightClicked = this.enhanceRightClickAction(
-      ({ annotation, event }: { annotation: Record<string, any>; event: any }) => {
+      ({ annotation, event }: { annotation: InteractionAnnotation; event: LegacyInteractionEvent }) => {
         return buildOrfRightClickMenu(
           { annotation, event },
-          {
-            props: this.props as any,
-            getSelectionMenuOptions: this.getSelectionMenuOptions,
-            annotationClicked: this.annotationClicked,
-            warningDoubleClicked: this.warningDoubleClicked,
-            showDialog: showDialog as any
-          }
+          this.getAnnotationMenuDependencies()
         );
       },
       "orfRightClicked"
     );
 
     translationRightClicked = this.enhanceRightClickAction(
-      ({ annotation, event }: { annotation: Record<string, any>; event: any }) => {
+      ({ annotation, event }: { annotation: InteractionAnnotation; event: LegacyInteractionEvent }) => {
         return buildTranslationRightClickMenu(
           { annotation, event },
-          {
-            props: this.props as any,
-            getSelectionMenuOptions: this.getSelectionMenuOptions,
-            annotationClicked: this.annotationClicked,
-            warningDoubleClicked: this.warningDoubleClicked,
-            showDialog: showDialog as any
-          }
+          this.getAnnotationMenuDependencies()
         );
       },
       "translationRightClicked"
     );
 
-    featureDoubleClicked = (args: Record<string, any>) =>
-      handleAnnotationDoubleClick("feature", this.props as any, args as any);
+    featureDoubleClicked = (args: LegacyInteractionAnnotationActionArgs) =>
+      handleAnnotationDoubleClick("feature", asInteractionStateProps(this.props), args);
 
-    partDoubleClicked = (args: Record<string, any>) =>
-      handleAnnotationDoubleClick("part", this.props as any, args as any);
+    partDoubleClicked = (args: LegacyInteractionAnnotationActionArgs) =>
+      handleAnnotationDoubleClick("part", asInteractionStateProps(this.props), args);
 
-    primerDoubleClicked = (args: Record<string, any>) =>
-      handleAnnotationDoubleClick("primer", this.props as any, args as any);
+    primerDoubleClicked = (args: LegacyInteractionAnnotationActionArgs) =>
+      handleAnnotationDoubleClick("primer", asInteractionStateProps(this.props), args);
 
     cutsiteDoubleClicked = ({ annotation }: { annotation: InteractionAnnotation }) => {
       (showDialog as any)({
