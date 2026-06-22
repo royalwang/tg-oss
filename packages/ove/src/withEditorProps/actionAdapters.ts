@@ -1,8 +1,12 @@
-const { bindActionCreators } = require("redux");
+import { actions } from "../redux";
+import addMetaToActionCreators from "../redux/utils/addMetaToActionCreators";
 
-const addMetaToActionCreators =
-  require("../redux/utils/addMetaToActionCreators").default;
-const { actions } = require("../redux");
+const { bindActionCreators } = require("redux") as {
+  bindActionCreators: (
+    actionCreators: Record<string, (...args: any[]) => any>,
+    dispatch: LegacyActionDispatch
+  ) => Record<string, (...args: any[]) => any>;
+};
 
 export type LegacyActionDispatch = (...args: any[]) => any;
 
@@ -17,7 +21,7 @@ export type LegacyActionAdapterOwnProps = Record<string, any> & {
   selectionLayerUpdate?: (...args: any[]) => any;
 };
 
-const defaultOverrides = {};
+const defaultOverrides: Record<string, unknown> = {};
 
 export function fakeActionOverrides() {
   return defaultOverrides;
@@ -31,8 +35,11 @@ export function getCombinedActions(
 ) {
   const meta = { editorName };
 
-  let metaActions = addMetaToActionCreators(actionsMap, meta);
-  const overrides = {};
+  let metaActions = addMetaToActionCreators(actionsMap, meta) as Record<
+    string,
+    (...args: any[]) => any
+  >;
+  const overrides: Record<string, (...args: any[]) => any> = {};
 
   metaActions = {
     undo: () => {
@@ -57,7 +64,7 @@ export function getCombinedActions(
     ...overrides
   };
 
-  const actionsToPass = {
+  const actionsToPass: Record<string, (...args: any[]) => any> = {
     ...metaActions
   };
 
@@ -87,9 +94,9 @@ export function mapDispatchToEditorActions(
   const { editorName } = ownProps;
   const actionsToPass = getCombinedActions(editorName, dispatch, ownProps);
   const updateSelection =
-    ownProps.selectionLayerUpdate || actionsToPass.selectionLayerUpdate;
+    ownProps.selectionLayerUpdate || actionsToPass["selectionLayerUpdate"];
   const updateCaret =
-    ownProps.caretPositionUpdate || actionsToPass.caretPositionUpdate;
+    ownProps.caretPositionUpdate || actionsToPass["caretPositionUpdate"];
 
   return {
     ...actionsToPass,

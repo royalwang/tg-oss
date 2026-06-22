@@ -1,17 +1,31 @@
 import { createEditorViewModel } from "../core";
 import type { SharedEditorState } from "../core/types";
+import type { LegacyEditorState as CoreLegacyEditorState } from "../core/viewModel";
+import { MAX_MATCHES_DISPLAYED } from "../constants/findToolConstants";
+import selectors from "../selectors";
+import { allTypes } from "../utils/annotationTypes";
+import { getFormValues } from "redux-form";
 
-const { getFeatureToColorMap } = require("@teselagen/sequence-utils");
-const { convertRangeTo0Based, normalizeRange } = require("@teselagen/range-utils");
-const { createSelector, defaultMemoize } = require("reselect");
-const { getFormValues } = require("redux-form");
+const { dialogHolder } = require("../GlobalDialogUtils") as {
+  dialogHolder: { editorName?: string };
+};
+const { getFeatureToColorMap } = require("@teselagen/sequence-utils") as {
+  getFeatureToColorMap: (args?: { includeHidden?: boolean }) => Record<string, string>;
+};
+const { convertRangeTo0Based, normalizeRange } = require("@teselagen/range-utils") as {
+  convertRangeTo0Based: (range: Record<string, any>) => Record<string, any>;
+  normalizeRange: (
+    range: Record<string, any>,
+    sequenceLength: number
+  ) => Record<string, any>;
+};
+const { createSelector, defaultMemoize } = require("reselect") as {
+  createSelector: (...args: any[]) => any;
+  defaultMemoize: <T extends (...args: any[]) => any>(fn: T) => T;
+};
 
-const selectors = require("../selectors").default;
-const { allTypes } = require("../utils/annotationTypes");
-const { MAX_MATCHES_DISPLAYED } = require("../constants/findToolConstants");
-const { dialogHolder } = require("../GlobalDialogUtils");
 
-export type LegacyEditorState = Record<string, any>;
+export type LegacyEditorState = CoreLegacyEditorState & Record<string, any>;
 export type LegacyRootState = {
   VectorEditor: Record<string, any> & {
     __allEditorsOptions: SharedEditorState & Record<string, any>;
@@ -214,7 +228,7 @@ const getSeqDataWithAnnToAdd = defaultMemoize(
     if (!annotationToAdd) return [sequenceData];
 
     const selectionLayer = convertRangeTo0Based(annotationToAdd);
-    delete selectionLayer.color;
+    delete selectionLayer["color"];
 
     const annotationId = annotationToAdd["id"] || "tempId123";
     const annotationName = annotationToAdd["name"] || "";
@@ -372,7 +386,10 @@ export function buildEditorDisplayState(args: {
 
   return {
     ...displayState,
-    editorViewModel: createEditorViewModel(ownProps.editorName, displayState)
+    editorViewModel: createEditorViewModel(
+      ownProps.editorName,
+      displayState as unknown as LegacyEditorState
+    )
   };
 }
 
