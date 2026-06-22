@@ -4,9 +4,9 @@ import FindBar from "../FindBar";
 import ToolbarItem from "./ToolbarItem";
 import { connectToEditor } from "../withEditorProps";
 
-export default connectToEditor(({ findTool = {} }) => {
+export default connectToEditor(({ editorViewModel }) => {
   return {
-    isOpen: findTool.isOpen
+    isOpen: editorViewModel?.search?.findTool?.isOpen
   };
 })(({
   toolbarItemProps,

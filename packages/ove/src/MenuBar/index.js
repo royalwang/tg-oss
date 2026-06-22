@@ -4,15 +4,24 @@ import { compose } from "redux";
 import { memoize } from "lodash-es";
 import withEditorProps from "../withEditorProps";
 import menuDef from "./defaultConfig";
-import getCommands from "../commands";
+import { getBuiltinEditorRegistries } from "../registries";
+import { legacyCommandRegistryDefinitions } from "../commands";
 import { Icon, Spinner } from "@blueprintjs/core";
+import { createUiCommandsFromCommandDefinitions } from "../utils/commandUtils";
 
 const ident = x => x;
+const builtinEditorRegistries = getBuiltinEditorRegistries();
 
 class OveMenuBar extends React.Component {
   constructor(props) {
     super(props);
-    const commands = getCommands(this);
+    const commands = createUiCommandsFromCommandDefinitions(
+      legacyCommandRegistryDefinitions,
+      () => this.props,
+      {
+        registries: builtinEditorRegistries
+      }
+    );
     window.oveMenuToastrSuccess = this.oveMenuToastrSuccess;
     this.enhancers = [
       commandMenuEnhancer(commands, {

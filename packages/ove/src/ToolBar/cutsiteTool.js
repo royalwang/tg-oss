@@ -7,10 +7,10 @@ import { userDefinedHandlersAndOpts } from "../Editor/userDefinedHandlersAndOpts
 import { pick } from "lodash-es";
 
 export default connectToEditor(
-  ({ readOnly, annotationVisibility = {}, toolBar = {} }) => {
+  ({ readOnly, editorViewModel, toolBar = {} }) => {
     return {
       readOnly,
-      toggled: annotationVisibility.cutsites,
+      toggled: editorViewModel?.visibility?.annotationVisibility?.cutsites,
       isOpen: toolBar.openItem === "cutsiteTool"
     };
   }

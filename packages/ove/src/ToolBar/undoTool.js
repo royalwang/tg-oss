@@ -3,13 +3,9 @@ import { Icon } from "@blueprintjs/core";
 import ToolbarItem from "./ToolbarItem";
 import { connectToEditor } from "../withEditorProps";
 
-export default connectToEditor(editorState => {
+export default connectToEditor(({ editorViewModel }) => {
   return {
-    disabled: !(
-      editorState.sequenceDataHistory &&
-      editorState.sequenceDataHistory.past &&
-      editorState.sequenceDataHistory.past.length
-    )
+    disabled: !editorViewModel?.persistence?.canUndo
   };
 })(({ toolbarItemProps, undo, disabled }) => {
   return (

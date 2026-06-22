@@ -8,9 +8,9 @@ import ToolbarItem from "./ToolbarItem";
 import { connectToEditor } from "../withEditorProps";
 
 export default connectToEditor(
-  ({ annotationVisibility = {}, toolBar = {} }) => {
+  ({ editorViewModel, toolBar = {} }) => {
     return {
-      toggled: annotationVisibility.features,
+      toggled: editorViewModel?.visibility?.annotationVisibility?.features,
       isOpen: toolBar.openItem === "featureTool"
     };
   }

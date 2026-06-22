@@ -2,24 +2,47 @@ import React from "react";
 import { compose } from "redux";
 import withEditorProps from "../withEditorProps";
 import { withHotkeys } from "@teselagen/ui";
-import getCommands from "../commands";
+import { HotkeysDialog } from "@teselagen/ui";
 import {
-  getCommandHotkeys,
-  getCommandHotkeyHandlers,
-  HotkeysDialog
-} from "@teselagen/ui";
+  commandDefinitionsToHotkeyDefs,
+  commandDefinitionsToHotkeyHandlers
+} from "../registries/commandHotkeyAdapter";
+import { legacyCommandRegistryDefinitions } from "../commands";
+import {
+  createCommandExecutor,
+  createEditorRegistries,
+  createLegacyEditorExecutionContext
+} from "../core";
+
+const hotkeyCommandDefinitions = legacyCommandRegistryDefinitions.filter(
+  command => !["cut", "copy", "paste"].includes(command.id)
+);
 
 class CommandHotkeyHandler extends React.Component {
   constructor(props) {
     super(props);
-    const commands = getCommands(this);
-    // Don't bind clipboard shortcuts (use native ones directly)
-    ["cut", "copy", "paste"].forEach(cmdId => delete commands[cmdId]);
-    this.hotkeyDefs = getCommandHotkeys(commands);
-    this.handlers = getCommandHotkeyHandlers(commands);
+    this.registries = createEditorRegistries();
+    this.registries.commands.extend(hotkeyCommandDefinitions);
+    this.commandExecutor = createCommandExecutor();
+    this.hotkeyDefs = commandDefinitionsToHotkeyDefs(hotkeyCommandDefinitions);
+    this.handlers = commandDefinitionsToHotkeyHandlers(
+      hotkeyCommandDefinitions,
+      (commandId, contextInfo) => this.executeHotkeyCommand(commandId, contextInfo)
+    );
 
     this.Handler = withHotkeys(this.hotkeyDefs, this.handlers);
   }
+
+  executeHotkeyCommand = (commandId, contextInfo) => {
+    return this.commandExecutor.execute(
+      commandId,
+      createLegacyEditorExecutionContext(
+        this.props,
+        this.registries,
+        contextInfo
+      )
+    );
+  };
 
   render() {
     return (

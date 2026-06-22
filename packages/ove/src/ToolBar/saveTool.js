@@ -7,13 +7,10 @@ import { compose } from "redux";
 
 export default compose(
   connectToEditor(
-    ({ readOnly, sequenceData = {}, lastSavedId = "134%!@#%!@#%!@%" }) => {
+    ({ editorViewModel }) => {
       return {
-        readOnly: readOnly,
-        sequenceData: sequenceData,
-        hasBeenSaved:
-          sequenceData.stateTrackingId === "initialLoadId" ||
-          sequenceData.stateTrackingId === lastSavedId
+        readOnly: editorViewModel?.display?.readOnly,
+        hasBeenSaved: editorViewModel?.persistence?.hasBeenSaved
       };
     }
   ),

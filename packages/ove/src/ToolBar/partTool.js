@@ -9,9 +9,9 @@ import { connectToEditor } from "../withEditorProps";
 import { PartTagSearch } from "../helperComponents/partTagSearch";
 
 export default connectToEditor(
-  ({ annotationVisibility = {}, toolBar = {} }) => {
+  ({ editorViewModel, toolBar = {} }) => {
     return {
-      toggled: annotationVisibility.parts,
+      toggled: editorViewModel?.visibility?.annotationVisibility?.parts,
       isOpen: toolBar.openItem === "partTool"
     };
   }

@@ -4,8 +4,7 @@ import { Button, Classes } from "@blueprintjs/core";
 import {
   connectToEditor,
   updateCircular,
-  handleInverse,
-  getShowGCContent
+  handleInverse
 } from "../withEditorProps";
 import "./style.css";
 import { withHandlers, compose } from "recompose";
@@ -17,8 +16,8 @@ import { getSequenceWithinRange } from "@teselagen/range-utils";
 import { handleReadOnlyChange } from "../ToolBar/editTool";
 import { TgHTMLSelect } from "@teselagen/ui";
 
-export const EditReadOnlyItem = connectToEditor(({ readOnly }) => ({
-  readOnly
+export const EditReadOnlyItem = connectToEditor(({ editorViewModel }) => ({
+  readOnly: editorViewModel?.display?.readOnly
 }))(props => {
   const {
     onSave,
@@ -65,18 +64,14 @@ export const EditReadOnlyItem = connectToEditor(({ readOnly }) => ({
 
 const ShowSelectionItem = compose(
   connectToEditor(
-    (
-      { selectionLayer, caretPosition, sequenceData = { sequence: "" } },
-      ownProps,
-      ...rest
-    ) => {
+    ({ editorViewModel = {} }) => {
       return {
-        showGCContent: getShowGCContent(rest[rest.length - 1], ownProps),
-        selectionLayer,
-        isProtein: sequenceData.isProtein,
-        caretPosition,
-        sequenceLength: sequenceData.sequence.length,
-        sequenceData
+        showGCContent: editorViewModel?.display?.showGCContent,
+        selectionLayer: editorViewModel?.interaction?.selectionLayer,
+        isProtein: editorViewModel?.document?.isProtein,
+        caretPosition: editorViewModel?.interaction?.caretPosition,
+        sequenceLength: editorViewModel?.sequenceLength,
+        sequenceData: editorViewModel?.sequenceDataForDisplay
       };
     }
   ),
@@ -134,8 +129,9 @@ const ShowSelectionItem = compose(
 });
 
 const ShowLengthItem = connectToEditor(
-  ({ sequenceData = { sequence: "" } }) => ({
-    sequenceLength: sequenceData.sequence.length
+  ({ editorViewModel }) => ({
+    sequenceLength: editorViewModel?.sequenceLength,
+    isProtein: editorViewModel?.document?.isProtein
   })
 )(({ isProtein, sequenceLength = 0, showAminoAcidUnitAsCodon }) => (
   <StatusBarItem dataTest="veStatusBar-length">{`Length: ${divideBy3(
@@ -144,11 +140,11 @@ const ShowLengthItem = connectToEditor(
   )} ${isProtein ? `${showAminoAcidUnitAsCodon ? "codons" : "AAs"}` : "bps"}`}</StatusBarItem>
 ));
 
-const ShowTypeItem = connectToEditor(({ sequenceData }) => ({
-  isProtein: sequenceData.isProtein,
-  isOligo: sequenceData.isOligo,
-  isRna: sequenceData.isRna,
-  isMixedRnaAndDna: sequenceData.isMixedRnaAndDna
+const ShowTypeItem = connectToEditor(({ editorViewModel }) => ({
+  isProtein: editorViewModel?.document?.isProtein,
+  isOligo: editorViewModel?.document?.isOligo,
+  isRna: editorViewModel?.document?.isRna,
+  isMixedRnaAndDna: editorViewModel?.document?.isMixedRnaAndDna
 }))(({ isProtein, isOligo, isRna, isMixedRnaAndDna }) => {
   let type = "DNA";
   if (isProtein) type = "Protein";
@@ -160,14 +156,10 @@ const ShowTypeItem = connectToEditor(({ sequenceData }) => ({
 
 export const EditCircularityItem = compose(
   connectToEditor(
-    ({
-      readOnly,
+    ({ editorViewModel, sequenceData }) => ({
+      readOnly: editorViewModel?.display?.readOnly,
       sequenceData,
-      sequenceData: { circular /* materiallyAvailable */ } = {}
-    }) => ({
-      readOnly,
-      sequenceData,
-      circular
+      circular: editorViewModel?.document?.circular
     })
   ),
   withHandlers({ updateCircular })
@@ -197,9 +189,9 @@ export const EditCircularityItem = compose(
   ) : null;
 });
 export const EditAvailabilityItem = connectToEditor(
-  ({ readOnly, sequenceData: { materiallyAvailable } = {} }) => ({
-    readOnly,
-    materiallyAvailable
+  ({ editorViewModel }) => ({
+    readOnly: editorViewModel?.display?.readOnly,
+    materiallyAvailable: editorViewModel?.document?.materiallyAvailable
   })
 )(({ readOnly, showAvailability, materiallyAvailable, updateAvailability }) => {
   return showAvailability ? (

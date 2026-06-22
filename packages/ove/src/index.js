@@ -6,10 +6,31 @@ export { getUserGroupLabel } from "./CutsiteFilter/AdditionalCutsiteInfoDialog";
 window.tgCreateMenu = showContextMenu;
 FocusStyleManager.onlyShowFocusOnTabs();
 export { getGaps } from "./AlignmentView/getGaps";
+export {
+  createEditorRegistries,
+  createEditorViewModel,
+  createCommandExecutor,
+  createRegistry,
+  getSequenceMode,
+  getSequenceModePolicy
+} from "./core";
+export {
+  builtinCommandDefinitions,
+  builtinPanelDefinitions,
+  downloadCommandDefinitions,
+  createBuiltinEditorRegistries,
+  createLegacyCommandRegistry,
+  legacyCommandDefsToRegistryDefinitions
+} from "./registries";
+export {
+  commandDefs as legacyCommandDefs,
+  legacyCommandRegistryDefinitions
+} from "./commands";
 export { default as createVectorEditor } from "./createVectorEditor";
 export { default as withEditorProps, connectToEditor } from "./withEditorProps";
 export { default as withEditorInteractions } from "./withEditorInteractions";
 export { default as specialCutsiteFilterOptions } from "./constants/specialCutsiteFilterOptions";
+export { IconButton, SegmentedControl } from "./react/components/primitives";
 //export components
 export {
   default as CircularView,

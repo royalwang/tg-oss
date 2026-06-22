@@ -7,9 +7,9 @@ import withEditorProps from "../withEditorProps";
 import getCommands from "../commands";
 
 export default connectToEditor(
-  ({ annotationVisibility = {}, toolBar = {} }) => {
+  ({ editorViewModel, toolBar = {} }) => {
     return {
-      toggled: annotationVisibility.orfs,
+      toggled: editorViewModel?.visibility?.annotationVisibility?.orfs,
       isOpen: toolBar.openItem === "orfTool"
     };
   }

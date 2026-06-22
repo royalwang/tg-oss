@@ -116,7 +116,7 @@ const customDeepMerge = (state = {}, newState = {}) => {
     ...state,
     ...newState,
     ...mergeDeepKeys.reduce((acc, key) => {
-      acc[key] = merge(state[key], newState[key]);
+      acc[key] = merge({}, state[key], newState[key]);
       return acc;
     }, {})
   };

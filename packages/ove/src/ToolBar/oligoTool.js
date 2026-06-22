@@ -3,13 +3,10 @@ import React from "react";
 import ToolbarItem from "./ToolbarItem";
 import { connectToEditor } from "../withEditorProps";
 
-export default connectToEditor(editorState => {
+export default connectToEditor(({ editorViewModel }) => {
   return {
-    isHidden: editorState.sequenceData && editorState.sequenceData.isProtein,
-
-    toggled:
-      editorState.annotationVisibility &&
-      editorState.annotationVisibility.primers
+    isHidden: editorViewModel?.document?.isProtein,
+    toggled: editorViewModel?.visibility?.annotationVisibility?.primers
   };
 })(({ toolbarItemProps, isHidden, toggled, annotationVisibilityToggle }) => {
   return (

@@ -3,9 +3,9 @@ import { Icon } from "@blueprintjs/core";
 import ToolbarItem from "./ToolbarItem";
 import { connectToEditor } from "../withEditorProps";
 
-export default connectToEditor(editorState => {
+export default connectToEditor(({ editorViewModel }) => {
   return {
-    readOnly: editorState.readOnly
+    readOnly: editorViewModel?.display?.readOnly
   };
 })(props => {
   const { toolbarItemProps, readOnly, disableSetReadOnly } = props;

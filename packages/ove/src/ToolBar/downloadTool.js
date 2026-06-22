@@ -1,11 +1,12 @@
 import React from "react";
-import { Icon, Menu } from "@blueprintjs/core";
-import { createCommandMenu } from "@teselagen/ui";
-import getCommands from "../commands";
-
+import { Icon } from "@blueprintjs/core";
+import { getBuiltinEditorRegistries, downloadCommandDefinitions } from "../registries";
 import { connectToEditor } from "../withEditorProps";
 import ToolbarItem from "./ToolbarItem";
 import withEditorProps from "../withEditorProps";
+import { CommandMenuDropdown } from "../react/components/primitives";
+
+const builtinEditorRegistries = getBuiltinEditorRegistries();
 
 export default connectToEditor()(({ toolbarItemProps }) => {
   return (
@@ -24,16 +25,16 @@ export default connectToEditor()(({ toolbarItemProps }) => {
 
 const Dropdown = withEditorProps(props => {
   return (
-    <Menu>
-      {createCommandMenu(
-        [
-          "exportSequenceAsGenbank",
-          "exportDNASequenceAsFasta",
-          "exportProteinSequenceAsFasta",
-          "exportSequenceAsTeselagenJson"
-        ],
-        getCommands({ props })
-      )}
-    </Menu>
+    <CommandMenuDropdown
+      {...props}
+      commandDefinitions={downloadCommandDefinitions}
+      menuDefinition={[
+        "download.genbankLike",
+        "download.dnaFasta",
+        "download.proteinFasta",
+        "download.teselagenJson"
+      ]}
+      registries={builtinEditorRegistries}
+    />
   );
 });
