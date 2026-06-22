@@ -211,6 +211,10 @@ Landed work:
   - `src/withEditorProps/connectionAdapters.ts` now owns connected state projection, connected editor mapper creation, and the no-Redux sequence-data compatibility wrapper.
   - `src/withEditorProps/index.ts` now leans on that helper instead of embedding the full `mapStateToProps`, connected editor snapshot mapper, and no-Redux wrapper inline.
   - This moves the legacy connection entrypoint a little closer to a composition shell over state adapters, action adapters, behavior adapters, and merge adapters rather than a monolithic connect file.
+- That shell has now narrowed one step further:
+  - `src/withEditorProps/enhancerAssembly.ts` now owns the `connect(...) + withHandlers(...)` enhancer composition, including the shared mutation-handler and behavior-handler assembly for the editor shell.
+  - `src/withEditorProps/index.ts` is now primarily the typed compatibility entrypoint that wires `mapDispatchToActions`, `connectToEditor`, and public re-exports together, instead of also carrying the full recompose assembly chain inline.
+  - This gives the remaining `withEditorProps` migration a cleaner next seam: continue tightening the broad legacy prop contracts without needing to keep rearranging enhancer assembly inside the public entry file.
 
 Still transitional:
 

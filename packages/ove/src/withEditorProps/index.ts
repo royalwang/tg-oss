@@ -1,9 +1,5 @@
-import { connect } from "react-redux";
-import { compose, withHandlers } from "recompose";
-
 import {
   createConnectedEditorMapper,
-  mapEditorStateToProps,
   type LegacyConnectToEditorMapper
 } from "./connectionAdapters";
 import {
@@ -12,58 +8,17 @@ import {
   mapDispatchToEditorActions,
   type LegacyActionAdapterOwnProps
 } from "./actionAdapters";
-import {
-  buildNewAnnotationHandlerFactories,
-  exportSequenceToFile,
-  handleComplementSelection,
-  handleComplementSequence,
-  handleInverse,
-  handleReverseComplementSelection,
-  handleReverseComplementSequence,
-  handleRotateToCaretPosition,
-  handleSave,
-  importSequenceFromFile,
-  selectAll,
-  updateCircular,
-  upsertTranslation,
-  wrappedInsertSequenceDataAtPositionOrRange
-} from "./behaviorAdapters";
-import { mergeConnectedEditorProps } from "./mergeAdapters";
+import { connect } from "react-redux";
 import { withEditorPropsNoRedux } from "./connectionAdapters";
+import { createWithEditorPropsEnhancer } from "./enhancerAssembly";
 
 export { fakeActionOverrides, getCombinedActions } from "./actionAdapters";
-export {
-  exportSequenceToFile,
-  handleInverse,
-  handleSave,
-  importSequenceFromFile,
-  updateCircular
-} from "./behaviorAdapters";
+export { exportSequenceToFile, handleInverse, handleSave, importSequenceFromFile, updateCircular } from "./behaviorAdapters";
 export { withEditorPropsNoRedux } from "./connectionAdapters";
 
 type LegacyDispatch = (action: Record<string, any>) => void;
 
-const withEditorProps = compose(
-  connect(mapEditorStateToProps, mapDispatchToActions, mergeConnectedEditorProps),
-  withHandlers({
-    wrappedInsertSequenceDataAtPositionOrRange,
-    upsertTranslation
-  }),
-  withHandlers({
-    handleSave,
-    importSequenceFromFile,
-    exportSequenceToFile,
-    updateCircular,
-    selectAll,
-    ...buildNewAnnotationHandlerFactories(),
-    handleRotateToCaretPosition,
-    handleReverseComplementSelection,
-    handleComplementSelection,
-    handleReverseComplementSequence,
-    handleComplementSequence,
-    handleInverse
-  })
-);
+const withEditorProps = createWithEditorPropsEnhancer(mapDispatchToActions);
 
 export default withEditorProps;
 
