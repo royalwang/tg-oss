@@ -2,8 +2,13 @@ import { createEditorRegistries } from "../core/registries";
 import type { EditorRegistries } from "../core/types";
 
 import { createBuiltinEditorRegistries } from "./createBuiltinEditorRegistries";
+import {
+  panelRegistryToLegacyPanelMap,
+  type LegacyPanelMap
+} from "./panelRegistryAdapter";
 
 let builtinEditorRegistriesSingleton: EditorRegistries | undefined;
+let builtinLegacyPanelMapSingleton: LegacyPanelMap | undefined;
 
 function extendAllRegistries(target: EditorRegistries, source: EditorRegistries) {
   target.commands.extend(source.commands.list(), {
@@ -38,6 +43,16 @@ export function getBuiltinEditorRegistries(): EditorRegistries {
   }
 
   return builtinEditorRegistriesSingleton;
+}
+
+export function getBuiltinLegacyPanelMap(): LegacyPanelMap {
+  if (!builtinLegacyPanelMapSingleton) {
+    builtinLegacyPanelMapSingleton = panelRegistryToLegacyPanelMap(
+      getBuiltinEditorRegistries().panels
+    );
+  }
+
+  return builtinLegacyPanelMapSingleton;
 }
 
 export function cloneEditorRegistries(source: EditorRegistries): EditorRegistries {

@@ -24,9 +24,9 @@ import { GlobalDialog } from "../GlobalDialog";
 import { getClientX, getClientY } from "../utils/editorUtils";
 import { tabHeight } from "../constants";
 import {
-  getBuiltinEditorRegistries,
-  panelRegistryToLegacyPanelMap,
+  getBuiltinLegacyPanelMap,
   resolveEditorRegistries,
+  resolveLegacyPanelMap,
   type LegacyPanelMap
 } from "../registries";
 import {
@@ -70,10 +70,7 @@ import type {
 import "../Reflex/reflex-styles.css";
 import "./style.css";
 
-const builtinEditorRegistries = getBuiltinEditorRegistries();
-const builtinPanelMap = panelRegistryToLegacyPanelMap(
-  builtinEditorRegistries.panels
-);
+const builtinPanelMap = getBuiltinLegacyPanelMap();
 
 type LegacyAnnotationRecord = {
   id?: string;
@@ -494,6 +491,14 @@ export class Editor extends React.Component<EditorProps, EditorState> {
       renderOnResize: true,
       className: "ve-panel"
     };
+    const resolvedEditorRegistries = resolveEditorRegistries(
+      this.props.editorRegistries
+    );
+    const resolvedPanelMap = resolveLegacyPanelMap({
+      builtinPanelMap,
+      registry: resolvedEditorRegistries.panels,
+      overridePanelMap: this.props.panelMap
+    });
 
     const panelsToShow = this.getPanelsToShow();
     this.hasFullscreenPanel = getHasFullscreenPanel(panelsToShow);
@@ -513,9 +518,7 @@ export class Editor extends React.Component<EditorProps, EditorState> {
       }
       const panel = renderEditorPanel({
         panelGroup,
-        builtinPanelMap,
-        editorRegistries: resolveEditorRegistries(this.props.editorRegistries),
-        overridePanelMap: this.props.panelMap,
+        resolvedPanelMap,
         hostProps: this.props,
         userDefinedHandlersAndOpts,
         editorName,

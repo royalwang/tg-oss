@@ -39,6 +39,21 @@ export function mergeLegacyPanelMaps(
   };
 }
 
+export function resolveLegacyPanelMap(options: {
+  builtinPanelMap?: LegacyPanelMap;
+  registry?: Registry<PanelDefinition>;
+  overridePanelMap?: LegacyPanelMap;
+} = {}): LegacyPanelMap {
+  const registeredPanelMap = options.registry
+    ? panelRegistryToLegacyPanelMap(options.registry)
+    : {};
+
+  return mergeLegacyPanelMaps(
+    mergeLegacyPanelMaps(options.builtinPanelMap ?? {}, registeredPanelMap),
+    options.overridePanelMap
+  );
+}
+
 export function normalizeLegacyPanelEntry(
   entry?: LegacyPanelMapEntry
 ): ResolvedLegacyPanel | undefined {
@@ -65,14 +80,7 @@ export function resolveLegacyPanel(
     overridePanelMap?: LegacyPanelMap;
   } = {}
 ): ResolvedLegacyPanel | undefined {
-  const registeredPanelMap = options.registry
-    ? panelRegistryToLegacyPanelMap(options.registry)
-    : {};
-
-  const mergedPanelMap = mergeLegacyPanelMaps(
-    mergeLegacyPanelMaps(options.builtinPanelMap ?? {}, registeredPanelMap),
-    options.overridePanelMap
-  );
+  const mergedPanelMap = resolveLegacyPanelMap(options);
 
   return normalizeLegacyPanelEntry(mergedPanelMap[panelId]);
 }

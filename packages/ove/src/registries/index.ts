@@ -9,6 +9,7 @@ export { createBuiltinEditorRegistries } from "./createBuiltinEditorRegistries";
 export {
   cloneEditorRegistries,
   getBuiltinEditorRegistries,
+  getBuiltinLegacyPanelMap,
   resolveEditorRegistries
 } from "./editorRegistryRuntime";
 export { createLegacyCommandRegistry } from "./createLegacyCommandRegistry";
@@ -16,6 +17,7 @@ export { downloadCommandDefinitions } from "./downloadCommands";
 export { visibilityCommandDefinitions } from "./visibilityCommands";
 export {
   mergeLegacyPanelMaps,
+  resolveLegacyPanelMap,
   panelRegistryToLegacyPanelMap
 } from "./panelRegistryAdapter";
 export { legacyCommandDefsToRegistryDefinitions } from "./legacyCommandAdapter";

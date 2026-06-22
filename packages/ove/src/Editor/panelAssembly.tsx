@@ -2,9 +2,8 @@ import * as React from "react";
 import { get, pick } from "lodash-es";
 
 import type { PanelTab } from "../core/types";
-import type { EditorRegistries } from "../core/types";
 import {
-  resolveLegacyPanel,
+  normalizeLegacyPanelEntry,
   type LegacyPanelMap
 } from "../registries/panelRegistryAdapter";
 
@@ -27,9 +26,7 @@ export type PanelStateBindings = {
 
 export type EditorPanelRenderOptions = {
   panelGroup: LegacyEditorPanelGroup;
-  builtinPanelMap: LegacyPanelMap;
-  editorRegistries?: EditorRegistries;
-  overridePanelMap?: LegacyPanelMap;
+  resolvedPanelMap: LegacyPanelMap;
   hostProps: Record<string, unknown>;
   userDefinedHandlersAndOpts?: string[];
   editorName: string;
@@ -109,9 +106,7 @@ export function renderEditorPanel(
 ): React.ReactNode {
   const {
     panelGroup,
-    builtinPanelMap,
-    editorRegistries,
-    overridePanelMap,
+    resolvedPanelMap,
     hostProps,
     userDefinedHandlersAndOpts = [],
     editorName,
@@ -124,11 +119,7 @@ export function renderEditorPanel(
     getActivePanelRuntime(panelGroup);
 
   const resolvedPanel = activePanelType
-    ? resolveLegacyPanel(activePanelType, {
-        builtinPanelMap,
-        registry: editorRegistries?.panels,
-        overridePanelMap
-      })
+    ? normalizeLegacyPanelEntry(resolvedPanelMap[activePanelType])
     : undefined;
 
   const Panel = resolvedPanel?.component as React.ComponentType<any> | undefined;

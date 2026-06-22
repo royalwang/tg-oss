@@ -199,6 +199,10 @@ Landed work:
   - `src/ToolBar/index.tsx` now resolves `editorRegistries` once and passes the merged registry set into toolbar assembly.
   - `src/ToolBar/toolbarModel.ts` now prefers tool components from `editorRegistries.tools` and only falls back to the legacy builtin tool map when no registry override is present.
   - This gives host environments a typed extension seam for toolbar composition that matches the newer command and panel registry surfaces.
+- The panel registry runtime has now been tightened in the same direction:
+  - `src/registries/editorRegistryRuntime.ts` now exposes `getBuiltinLegacyPanelMap()` so the builtin panel fallback map is created once alongside the builtin registry singleton instead of being recomputed ad hoc in the editor shell.
+  - `src/registries/panelRegistryAdapter.ts` now exposes `resolveLegacyPanelMap(...)`, which makes the merged runtime panel surface explicit instead of repeating builtin-registry-override map composition inside each call site.
+  - `src/Editor/index.tsx` now resolves host registries and the merged legacy panel map once per render pass, then hands that resolved panel runtime into `src/Editor/panelAssembly.tsx` instead of asking each active panel render path to recompute the same registry/panel-map merge independently.
 - The top-level editor shell has now started splitting chrome composition from panel/container rendering:
   - `src/react/components/primitives/ToolbarLayout.tsx` now owns the generic toolbar left/header/items/right layout shell, while `src/ToolBar/index.tsx` focuses on resolving registry-backed tool entries and menu/header composition.
   - `src/Editor/shellAssembly.tsx` now owns the preview-mode surface and the assembly helpers for toolbar/hotkey/dialog/drop-handler chrome props, reducing how much top-level render-time object wiring still lives inline in `src/Editor/index.tsx`.
