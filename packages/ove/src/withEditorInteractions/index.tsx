@@ -6,15 +6,10 @@ import {
   getSequenceWithinRange,
   normalizePositionByRangeLength
 } from "@teselagen/range-utils";
-import { compose } from "redux";
 import { noop } from "lodash-es";
-import { Menu } from "@blueprintjs/core";
-import { branch } from "recompose";
 import React from "react";
 
 import Combokeys from "combokeys";
-import { withStore } from "@teselagen/ui";
-import withEditorProps from "../withEditorProps";
 import createSequenceInputPopup from "./createSequenceInputPopup";
 import Keyboard from "./Keyboard";
 import {
@@ -53,6 +48,10 @@ import {
   buildTranslationRightClickMenu,
   buildWarningRightClickMenu
 } from "./annotationMenus";
+import {
+  createConnectedEditorMenu,
+  createWithEditorInteractionsEnhancer
+} from "./enhancerAssembly";
 
 type LegacySelectionLayer = {
   start: number;
@@ -141,13 +140,6 @@ const annotationClickHandlers = [
   "searchLayerClicked"
 ];
 
-// tnr: because this menu is being rendered outside the main render tree (by blueprint)
-// we need to make sure it re-renders whenever the redux state changes
-const ConnectedMenu = withEditorProps(({ children = [] }: Record<string, any>) => {
-  const childArray = Array.isArray(children) ? children : [children];
-  return <Menu>{childArray.map((child: any) => React.cloneElement(child))}</Menu>;
-});
-
 function VectorInteractionHOC(Component: any) {
   return class VectorInteractionWrapper extends React.Component<LegacyInteractionProps> {
     combokeys?: {
@@ -178,9 +170,7 @@ function VectorInteractionHOC(Component: any) {
         };
       });
 
-      this.ConnectedMenu = (p: Record<string, any>) => {
-        return <ConnectedMenu {...props} {...p} />;
-      };
+      this.ConnectedMenu = createConnectedEditorMenu(props);
     }
 
     override componentWillUnmount() {
@@ -913,14 +903,8 @@ function VectorInteractionHOC(Component: any) {
   };
 }
 
-const withEditorInteractions = compose(
-  withStore,
-  withEditorProps,
-  branch(
-    ({ noInteractions }: Record<string, any>) => !noInteractions,
-    VectorInteractionHOC
-  )
-);
+const withEditorInteractions =
+  createWithEditorInteractionsEnhancer(VectorInteractionHOC);
 
 export default withEditorInteractions;
 
